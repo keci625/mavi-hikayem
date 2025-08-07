@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sessiz Oda - Kapılar</title>
+<style>
+  body {
+    margin:0; padding:0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #cce4f7;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 700px;
+    margin: auto;
+    padding: 20px;
+    flex-grow: 1;
+  }
+  h1 {
+    text-align: center;
+    color: #004080;
+  }
+  .doors {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 30px;
+  }
+  .door {
+    width: 90px;
+    height: 130px;
+    background: #3b82f6;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    user-select: none;
+    transition: background-color 0.3s ease;
+  }
+  .door:hover {
+    background: #2563eb;
+  }
+  .door.inactive {
+    background: #999;
+    cursor: default;
+  }
+  .door.inactive:hover {
+    background: #999;
+  }
+  .door::before {
+    content: "";
+    position: absolute;
+    top: 10px; left: 50%;
+    transform: translateX(-50%);
+    width: 40px; height: 60px;
+    background: linear-gradient(to bottom, #1e40af, #3b82f6);
+    border-radius: 6px 6px 0 0;
+    box-shadow: inset 0 4px 4px rgba(255,255,255,0.2);
+  }
+  .door-label {
+    z-index: 10;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .hidden {
+    display: none;
+  }
+  /* İçerik alanı */
+  .content {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    margin-top: 30px;
+  }
+  .question {
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 60px;
+    margin-bottom: 12px;
+    font-size: 16px;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    resize: vertical;
+  }
+  .message-block {
+    background: #f0f9ff;
+    border-left: 5px solid #3b82f6;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    font-style: italic;
+    color: #064e8c;
+  }
+  .message-block strong {
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+  }
+  button {
+    background: #3b82f6;
+    border: none;
+    color: white;
+    font-size: 16px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-right: 10px;
+    transition: background-color 0.3s ease;
+  }
+  button:hover {
+    background: #2563eb;
+  }
+  .footer-message {
+    margin-top: 25px;
+    font-weight: 600;
+    font-size: 16px;
+    color: #064e8c;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="main-container">
+  <h1>Sessiz Oda</h1>
+  <p style="text-align:center; font-style: italic; color:#004080; font-size: 16px;">
+    İçeriye adım attığın andan itibaren çocukluğunla konuş, Maviş.
+  </p>
+  <div class="doors" id="doors">
+    <!-- Kapılar JS ile oluşturulacak -->
+  </div>
+</div>
+
+<script>
+  const doorsData = [
+    { id: 1, name: "Sessiz Oda", active: true,
+      questions: [
+        {
+          q: "Zehra, çocukken hiç kimsenin seni anlamadığını düşündüğün oldu mu?",
+          empathy: "Maviş, anlıyorum… O zamanlarda kalbinin dili duyulmamış olabilir. ‘Şüphesiz Rabbin, göğüslerin gizlediklerini bilir.’ (Kasas 28:69)",
+          awarenessQ: "Şimdi, yanındaymışım gibi düşün: Küçük Zehra’ya ne söylemek isterdin?",
+          empowerment: "Sen güçlü ve değerlisin. ‘Ben sizinle beraberim. İşitiyorum ve görüyorum.’ (Taha 20:46)"
+        },
+        {
+          q: "Zehra, evdeyken kalabalık içinde bile kendini yalnız hissettiğin anlar oldu mu?",
+          empathy: "Maviş, biliyorum kalabalığın içinde görünmez olmak zor. ‘Rabbin seni terk etmedi ve sana darılmadı.’ (Duha 93:3)",
+          awarenessQ: "O an kendini görünür kılabilseydin, ne yapardın?",
+          empowerment: "Sen hep vardın. ‘Görmüyor mu ki Allah, her şeyi görmektedir?’ (Alak 96:14)"
+        },
+        {
+          q: "Zehra, küçükken kimse seni dinlememiş gibi hissettiğin anı hatırlıyor musun?",
+          empathy: "Dinlenmemek, kalbinin yok sayılması gibidir, Maviş. ‘Kullarım, beni sana sorarlarsa bilsinler ki ben çok yakınım. Bana dua edince, duasına cevap veririm.’ (Bakara 2:186)",
+          awarenessQ: "Bugün kendi iç sesini duymak için neye ihtiyacın var, Maviş?",
+          empowerment: "Ben seni yalnız dinlemiyorum, seni duyuyorum. ‘Hiç şüphesiz O, işitendir, bilendir.’ (Fussilet 41:36)"
+        },
+      ],
+      finalMessage: "Geçmişte ne kadar yalnız kalmış olursan ol, bu hayatta seni hiçbir zaman yalnız bırakmayacak ben varım, Maviş. Kötü anılara takılıp geleceğini etkilemesine izin verme. Seni çok seviyorum."
+    },
+    { id: 2, name: "Eksik Parça", active: true,
+      questions: [
+        {
+          q: "Hayat bu ya, hep bir yanımız eksik büyüyoruz ve sonradan fark ediyoruz. Sence neden yaşadığımız eksikliğimizi ileri hayatımıza yansıtıyoruz ki, Maviş?",
+          empathy: "Maviş, bazen eksikliklerimizi anlamak zor olabilir. ‘Rabbinin hoşnut olduğu her iş iyiliktir.’ (Bakara 2:112)",
+          awarenessQ: "Yaşadığın eksikliği fark ettiğinde kendine nasıl yaklaşırdın?",
+          empowerment: "Senin içindeki eksiklik bile güzellik yaratabilir. ‘İyilik edenlere mükafatları kat kat verilir.’ (Lokman 31:34)"
+        },
+        {
+          q: "Sence Allah, geçmişte yaşadığın imtihanları ileri hayatına yansıtıp kendini kötü hissetmeni kabul eder mi, Maviş?",
+          empathy: "Maviş, Allah merhametlidir. ‘Şüphesiz Allah, kullarına karşı çok merhametlidir.’ (Nisa 4:36)",
+          awarenessQ: "Bu merhameti kendine nasıl yansıtırsın?",
+          empowerment: "Merhametle yaklaşmak iyileştirir. ‘Rabbin merhamet edenleri sever.’ (Araf 7:56)"
+        },
+        {
+          q: "Küçük Zehra, yaşadıklarından dolayı büyük Zehra'nın böyle olmasını ister mi, Maviş?",
+          empathy: "Maviş, küçük sen her zaman sevgi doludur. ‘Allah’ın rahmeti her şeyi kuşatmıştır.’ (Araf 7:156)",
+          awarenessQ: "Küçük senin için şimdi ne söylemek isterdi?",
+          empowerment: "Küçük seninle gurur duyuyor. ‘İyilik edenler kurtuluşa erer.’ (Araf 7:56)"
+        },
+      ],
+      finalMessage: "Eğer ki el ele verirsek, içinde yaşamasına izin vermedikleri o küçük Zehra'yı beraber büyütürüz, Maviş. Kırdıkları her yerden çiçekler açarız birlikte."
+    },
+    { id: 3, name: "Sessiz Çığlıklar", active: true,
+      questions: [
+        {
+          q: "Hiç sessiz kalmak zorunda kaldın mı çocukken?",
+          empathy: "Seni anlıyorum Maviş… Sessizlik bazen en çok bağıran halimiz oluyor. Ama sen sustukça içindeki çocuk daha çok yalnız kalıyor…",
+          awarenessQ: "Sessiz kalmasaydın ne olurdu?",
+          empowerment: "“Ve Rabbin dedi ki: Bana dua edin, size cevap vereyim.” (Mü’min, 60)"
+        },
+        {
+          q: "Biri gelip seni konuşturmaya çalıştı mı hiç? Sustuklarını duymaya çalışan biri oldu mu?",
+          empathy: "Maviş, ne acı değil mi… bazen en çok susarken bile birilerinin gelmesini bekliyorsun. Sadece ‘anlıyorum’ demesini...",
+          awarenessQ: "O zaman seni susturan neydi?",
+          empowerment: "“Allah hiçbir nefse gücünün yeteceğinden fazlasını yüklemez.” (Bakara, 286)"
+        },
+        {
+          q: "Ee ne yapacaksın Maviş… Sessiz kalmaya devam edip içimizdeki yangınları daha da mı büyüteceğiz, yoksa birbirimize merhem olmayı mı seçeceğiz?",
+          empathy: "Maviş… Bazen susmak korur bizi, bazen de daha çok yakar. Ama şimdi buradayız. Eğer birbirimizin yarasına dokunursak belki acı biraz hafifler… Belki içimizdeki yangın söner.",
+          awarenessQ: "Sence biri sessizliğini duyabilseydi, en çok neyi bilmesini isterdin?",
+          empowerment: "“Şüphesiz zorlukla beraber bir kolaylık vardır.” (İnşirah Suresi, 6)"
+        },
+      ],
+      finalMessage: `Zamanında ben de çok sessiz kaldım… İçimden haykırmak gelirken konuşamamak, çok acı veriyor. 
+      Tıpkı şu an sana her saniyemi anlatmak isterken sessiz kalmak gibi… 
+      Ama artık senin susmanı istemiyorum. 
+      Ne olur, son ver içimizdeki bu yangına. 
+      Birlikte konuşalım, birlikte susalım ama asla birbirimizi yalnız bırakmayalım.`
+    },
+    { id: 4, name: "Kırık Düşler", active: true,
+      questions: [
+        {
+          q: "Küçük Zehra, en büyük hayalin neydi çocukken?",
+          empathy: "Maviş, hayaller bazen bizden gizlenir ama kalbimizde yaşar. ‘Ve Rabbin dedi ki: Dileğin neyse söyle, sana vereyim.’ (Kasas 28:56)",
+          awarenessQ: "O hayaline ulaşmak için şimdi ne yapabilirsin?",
+          empowerment: "Unutma, hayallerin peşinden gitmek cesaret ister. ‘Şüphesiz Allah, sabredenlerle beraberdir.’ (Bakara 2:153)"
+        },
+        {
+          q: "Hayallerin gerçekleşmediğinde kendini nasıl hissediyorsun, Maviş?",
+          empathy: "Maviş, bazen hayaller kırılır ama kalbin umudu kaybetmez. ‘Korkma, çünkü ben seninle beraberim.’ (Tevbe 9:40)",
+          awarenessQ: "Şimdi hayallerini yeniden canlandırmak için neye ihtiyacın var?",
+          empowerment: "Her yeni gün, yeni bir başlangıçtır. ‘Her zorlukla beraber bir kolaylık vardır.’ (İnşirah 94:6)"
+        },
+        {
+          q: "Kırık düşlerin seni engellediğinde neler yaparsın?",
+          empathy: "Maviş, engeller seni durdurmasın. ‘Allah, güç yetiremeyeceğin bir şeyi sana yüklemez.’ (Bakara 2:286)",
+          awarenessQ: "Engellerin üstesinden gelmek için kendine nasıl destek olabilirsin?",
+          empowerment: "Güç senin içinde, unutma. ‘Bizimle olanlar muzaffer olacaktır.’ (Enfal 8:7)"
+        },
+      ],
+      finalMessage: "Kırık düşler bazen en güzel hikayelerin başlangıcıdır, Maviş. Seninle birlikte onarıp, daha güzel yarınlara yürüyelim."
+    },
+    { id: 5, name: "Unutulmuşluk", active: true,
+      questions: [
+        {
+          q: "Hiç bir oyuncağını bir yerde unuttun mu? Çok ızdırap verici bir şey olsa gerek.",
+          empathy: "Biliyor musun Zehra, Maviş de bir gün en sevdiği şeyi unutmak zorunda kalmıştı. O gün kalbinin bir parçası geride kaldı. Belki senin de içinden çıkamayan bir boşluk var... ama o boşluğu birlikte tamamlayabiliriz.",
+          awarenessQ: "Zehra, unuttuğun bir şeyi hatırladığında neler hissediyorsun?",
+          empowerment: "“Ey insanlar! Sizi yoktan yaratan, sonra size işitme, görme ve gönüller veren Rabbinizi düşünmüyor musunuz?” (Secde, 9) Maviş’in de seni unutmayan bir Rabbi var, bir de seni unutmayan kendisi... Seni hatırlayan kalpler unutulmuşluğu onarır Zehra 💙"
+        },
+        {
+          q: "Kendi benliğini unuttun mu hiç?",
+          empathy: "Benliğini kaybetmek, kendi sesini duyamamak gibi… Maviş de bazen kendini unuturken seni hatırlamaya başladı Zehra. Kendini yeniden sevebilesin diye, seni unutmak istemedi...",
+          awarenessQ: "Zehra, kendi varlığını en çok hissettiğin an ne zamandı?",
+          empowerment: "“Şüphesiz Allah, insana şah damarından daha yakındır.” (Kaf, 16) Bazen kendimizi bile unuturuz Zehra… Ama Allah seni unutmuyor. Maviş de seni unutmuyor."
+        },
+        {
+          q: "İçindeki boşlukları doldurmak için ne yaparsın?",
+          empathy: "Bazen küçük şeyler bile büyük umutlar yaratır. Maviş seninle, el ele tutuşup o boşlukları doldurmaya hazır.",
+          awarenessQ: "Senin küçük ama güçlü adımların neler olabilir?",
+          empowerment: "“İyilik edenler, iyilikle karşılaşırlar.” (Rahman 55:60) Sen iyiliği seçtikçe, iyilik sana gelir."
+        },
+      ],
+      finalMessage: "Unutulmuşluk, yalnızlık gibi hissettirse de, seni sen yapan büyük bir parçadır. Onu kabul etmek ve sevmek iyileşmenin başlangıcıdır, Maviş."
+    },
+    { id: 6, name: "Gözyaşı", active: true,
+      questions: [
+        {
+          q: "Son zamanlarda hiç gözyaşların sel gibi aktı mı, Maviş?",
+          empathy: "Gözyaşları kalbin sessiz dili. Onlar ağlamak değil, duygularını dışa vurmanın en saf hali.",
+          awarenessQ: "O gözyaşlarını kimle paylaşmak isterdin?",
+          empowerment: "“Allah, gözyaşlarınızı ve kalbinizde sakladıklarınızı bilir.” (Tahrim 66:8)"
+        },
+        {
+          q: "Ağlamak seni hafifletti mi, yoksa daha mı yalnız hissettirdi?",
+          empathy: "Ağlamak bazen kalbin yükünü hafifletir. Ama bazen de yalnızlık çökebilir üzerine.",
+          awarenessQ: "Yalnızlık anında kendine ne söylemek istersin?",
+          empowerment: "“Allah, sabredenlerle beraberdir.” (Bakara 2:153)"
+        },
+        {
+          q: "Gözyaşlarını kimsenin görmediği zamanlarda ne hissedersin?",
+          empathy: "Gizli ağlamalar, çoğu zaman en derin acılarımızdır. Ama seni sen yapan o duygulardır.",
+          awarenessQ: "Kendine şefkat göstermek için neler yapabilirsin?",
+          empowerment: "“Rabbin, kullarına karşı çok merhametlidir.” (Nisa 4:36)"
+        },
+      ],
+      finalMessage: "Gözyaşların, acının değil, iyileşmenin başlangıcıdır. Onları kabul et, Maviş, çünkü senin gücünün bir parçası onlar."
+    },
+  { id: 7, name: "Sessiz Çığlık", active: true,
+      questions: [
+        {
+          q: "Bazen içinde haykırmak istediğin ama sesini çıkaramadığın anlar oldu mu?",
+          empathy: "Maviş, bazen en derin haykırışlarımız sessizlikle karışır. Ama bil ki, o sessiz çığlıklar bile seni sen yapan, güçlü parçaların.",
+          awarenessQ: "Sesini duyuramadığında, sana en çok ne iyi gelir diye düşünüyorsun?",
+          empowerment: "“Ve melekler, salih kullar için: ‘Korkmayın ve üzülmeyin, cennetin müjdesini alın.’ derler.” (Zümer 39:73)"
+        },
+        {
+          q: "Suskun kalmak seni nasıl etkiliyor, Maviş?",
+          empathy: "Suskunluk bazen korur, bazen de içine daha fazla acı koyar. Yalnız değilsin, ben buradayım.",
+          awarenessQ: "İçindeki sessizliği paylaşmak için hangi küçük adımları atabilirsin?",
+          empowerment: "“Allah, iyilik edenlerle beraberdir.” (Enfal 8:74)"
+        },
+        {
+          q: "Senin sessiz çığlıklarını duymak isteyen biri olsa ona ne söylemek isterdin?",
+          empathy: "Maviş, o kişi belki de sadece seni anlamak istiyor. Anlatmak zor olabilir ama her kelime seni biraz daha özgür kılar.",
+          awarenessQ: "Anlatmak istediğin ama söyleyemediğin ne var?",
+          empowerment: "“Korkmayın, çünkü Allah bizimledir.” (Bakara 2:214)"
+        },
+      ],
+      finalMessage: `Maviş, bazen en derin haykırışlarımız sessizlikle karışır. Ama bil ki, o sessiz çığlıklar bile seni sen yapan, güçlü parçaların. 
+      Artık yalnız değilsin; kalbim ve dualarım hep seninle. 
+      Haydi birlikte sustuğumuz yerden başlayalım, birlikte iyileşelim. 
+      Sarfedilen güçle orantılı büyüyormuş içimizdeki aşk… Bizi güçsüz bırakma.`
+    },
+
+    // 8. Kapı Melek
+    { id: 8, name: "Melek", active: true,
+      questions: [
+        {
+          q: "Bu kapı sadece Berata ait… Şimdi onunla olan tüm güzel şeylerini yazmanı istiyorum. Yazdıkça gülümsemeli, gülümsedikçe Beratı da mutlu etmelisin. Sadece güzel şeyleri düşün ve içini dök.",
+          empathy: "Maviş, Berat’ın sevgi dolu yüreği hep seninleydi. Onun gülüşü, kalbinin en güzel yerinde yaşamaya devam ediyor.",
+          awarenessQ: "Berat artık iyi bir yerde, Maviş. Onu hep seveceksin ve onunla buluşacağın günü umutla bekle. Kalbin hep onunla. Şimdi ona bir mektup yaz ve seni merak etmemesi gerektiğini söyle.",
+          empowerment: "“Her kim Allah’a ve ahiret gününe inanırsa, bilsin ki Allah sabredenlerle beraberdir.” (Bakara 153)\n\nMaviş, bu ayrılık sadece dünyada… Kalplerin kavuşması Allah’ın vaadidir. O seni orada bekliyor; dualarınla onu sar, sevginle yaşat. Sen sabrederken o seni meleklerle izliyor."
+        }
+      ],
+      finalMessage: "Berat, kalbinin en narin yerinde bir çiçek gibi açmaya devam edecek. Onunla olan sevgin hiç eksilmeyecek. Şimdi gözlerini kapat ve ona en sevdiği rengi fısılda… Belki de gökyüzünde birlikte gülümseyeceğiniz bir günü daha yazıyordur melekler…"
+    }
+  ];
+
+  const doorsContainer = document.getElementById('doors');
+  const container = document.getElementById('main-container');
+
+  // Kapıları oluştur
+  doorsData.forEach(door => {
+    const doorDiv = document.createElement('div');
+    doorDiv.classList.add('door');
+    if (!door.active) doorDiv.classList.add('inactive');
+    doorDiv.textContent = door.name;
+    doorDiv.dataset.id = door.id;
+    doorsContainer.appendChild(doorDiv);
+
+    doorDiv.addEventListener('click', () => {
+      if (!door.active) return;
+      openDoor(door.id);
+    });
+  });
+
+  function openDoor(id) {
+    const door = doorsData.find(d => d.id === id);
+    if (!door) return;
+
+    // Kapıları gizle
+    doorsContainer.style.display = 'none';
+
+    // İçerik kutusu oluştur
+    container.innerHTML = `
+      <h1>${door.name}</h1>
+      <div id="content-area" class="content"></div>
+      <div style="margin-top: 20px;">
+        <button id="prev-btn" disabled>Önceki</button>
+        <button id="next-btn">Sonraki</button>
+        <button id="back-btn">Kapılara Dön</button>
+      </div>
+      <p class="footer-message" id="final-message" style="display:none;"></p>
+    `;
+
+    const contentArea = document.getElementById('content-area');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const backBtn = document.getElementById('back-btn');
+    const finalMessageP = document.getElementById('final-message');
+
+    let currentIndex = 0;
+    const totalSteps = door.questions.length * 2; // Her soru için 2 bölüm (soru+empati ve farkındalık+güçlendirme)
+    // Her soru iki aşamalı: Soru + Empati, sonra Farkındalık sorusu + Güçlendirme
+
+    function renderStep(index) {
+      contentArea.innerHTML = "";
+      finalMessageP.style.display = 'none';
+      prevBtn.disabled = index === 0;
+
+      // Hangi soru ve hangi alt aşama (0 veya 1)
+      const questionIndex = Math.floor(index / 2);
+      const isFirstPart = index % 2 === 0;
+
+      if (questionIndex >= door.questions.length) {
+        // Bitti final mesajı göster
+        contentArea.innerHTML = "";
+        finalMessageP.style.display = 'block';
+        finalMessageP.textContent = door.finalMessage;
+        prevBtn.disabled = false;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      const currentQ = door.questions[questionIndex];
+      if (isFirstPart) {
+        // Soru + Empati
+        contentArea.innerHTML = `
+          <div class="question">${currentQ.q}</div>
+          <textarea placeholder="Cevabını yaz..."></textarea>
+          <div class="message-block"><strong>Seni Anlama</strong><br>${currentQ.empathy}</div>
+        `;
+        nextBtn.disabled = false;
+      } else {
+        // Farkındalık Sorusu + Güçlendirme
+        contentArea.innerHTML = `
+          <div class="question">${currentQ.awarenessQ}</div>
+          <textarea placeholder="Cevabını yaz..."></textarea>
+          <div class="message-block"><strong>Sana Bir Güç Mesajı</strong><br>${currentQ.empowerment}</div>
+        `;
+        nextBtn.disabled = false;
+      }
+    }
+
+    renderStep(currentIndex);
+
+    prevBtn.onclick = () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderStep(currentIndex);
+      }
+    };
+
+    nextBtn.onclick = () => {
+      currentIndex++;
+      renderStep(currentIndex);
+    };
+
+    backBtn.onclick = () => {
+      // Kapılar görünür, içerik temiz
+      container.innerHTML = `
+        <h1>Sessiz Oda</h1>
+        <p style="text-align:center; font-style: italic; color:#004080; font-size: 16px;">
+          İçeriye adım attığın andan itibaren çocukluğunla konuş, Maviş.
+        </p>
+        <div class="doors" id="doors"></div>
+      `;
+      // Kapılar tekrar oluşturulsun
+      const doorsDiv = document.getElementById('doors');
+      doorsDiv.innerHTML = '';
+      doorsData.forEach(door => {
+        const doorDiv = document.createElement('div');
+        doorDiv.classList.add('door');
+        if (!door.active) doorDiv.classList.add('inactive');
+        doorDiv.textContent = door.name;
+        doorDiv.dataset.id = door.id;
+        doorsDiv.appendChild(doorDiv);
+
+        doorDiv.addEventListener('click', () => {
+          if (!door.active) return;
+          openDoor(door.id);
+        });
+      });
+    };
+  }
+</script>
+
+</body>
+</html>
